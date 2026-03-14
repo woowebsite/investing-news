@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: investing_news_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: strapi
+      POSTGRES_PASSWORD: strapi_password
+      POSTGRES_DB: strapi
+    ports:
+      - "5432:5432"
+    volumes:
+      - investing_news_pg_data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: investing_news_backend
+    restart: always
+    ports:
+      - "1337:1337"
+    environment:
+      - DATABASE_CLIENT=postgres
+      - DATABASE_HOST=postgres
+      - DATABASE_PORT=5432
+      - DATABASE_NAME=strapi
+      - DATABASE_USERNAME=strapi
+      - DATABASE_PASSWORD=strapi_password
+      - DATABASE_SSL=false
+      - HOST=0.0.0.0
+      - PORT=1337
+      - APP_KEYS=GNF0/6W+ofeYVLdyDcN0Wg==,4yaqpNw3eqntlbOcqnpZ4w==,Zrx3gt2LkEFWkddGlHY3kg==,MfKaI9f4WBFTqAtqFHS55A==
+      - API_TOKEN_SALT=McUPMu0wwfNY90dJkCOF5A==
+      - ADMIN_JWT_SECRET=neQsYeVoQQwlO45rn0Qc7w==
+      - TRANSFER_TOKEN_SALT=gs+CjLOq3ywCAxiiJr9iTQ==
+      - ENCRYPTION_KEY=RDuHENFakIk61iqqJFXA3w==
+    depends_on:
+      - postgres
+    volumes:
+      - ./backend:/opt/app
+      - /opt/app/node_modules
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: investing_news_frontend
+    restart: always
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:1337
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+
+volumes:
+  investing_news_pg_data:

@@ -1,0 +1,52 @@
+# Investing News Website Implementation Plan
+
+## Goal Description
+Create a full-stack web application using Strapi (backend), PostgreSQL (database), and React (frontend) to serve as an investing news aggregator. Users will be able to manage news sources, create watchlists of stock symbols, and view a homepage with the latest crawled news articles alongside the affected stock symbols.
+
+## User Review Required
+> [!IMPORTANT]
+> - Do you have PostgreSQL running locally, or would you prefer a `docker-compose.yml` to spin up a Postgres database and the necessary services? 
+> - For the crawler, do you have specific websites in mind? Web scraping logic often requires site-specific CSS selectors. I will implement a generic basic scraper, but it might need tuning for specific sites.
+> - Do you want user authentication (login/registration) to separate Watchlists and Sources per user, or a single-tenant app where everything is shared for now?
+
+## Proposed Changes
+
+### Backend (Strapi)
+- **Framework & DB:** Initialize a new Strapi project (`backend`) configured with Postgres.
+- **Content Types:**
+  - `Source`: 
+    - `name` (String)
+    - `url` (String)
+    - `articleSelector` (String, default: "h2 a", "h3 a", etc. to find news links)
+  - `Symbol`: 
+    - `ticker` (String, e.g., "AAPL")
+    - `name` (String, e.g., "Apple Inc.")
+  - `WatchList`: 
+    - `name` (String)
+    - relation to `Symbol` (many-to-many)
+  - `NewsArticle`: 
+    - `title` (String)
+    - `url` (String)
+    - `publishedAt` (DateTime)
+    - relation to `Source`
+    - relation to `Symbol` (detected mentions)
+- **Crawler Service:** Implement a custom Strapi Cron job running periodically. 
+  - It will fetch all `Source`s.
+  - Request the HTML, parse links and titles using `cheerio`.
+  - Scan the titles/texts for matches against the existing `Symbol`s (from Watchlists/DB).
+  - Create new `NewsArticle` entries in the database.
+
+### Frontend (React)
+- **Framework:** Initialize a Vite React project (`frontend`).
+- **Styling:** Setup a modern Vanilla CSS architecture (glassmorphism, clean typography, responsive layout).
+- **Pages/Components:**
+  - `Home`: Fetches and displays recent `NewsArticle`s. Each item will list the title, source, and tags for `Symbol`s affected.
+  - `Sources`: Form to add a new Source URL, and list existing sources.
+  - `WatchLists`: Form to create a Watchlist, and UI to add stock symbols (tickers) to the watchlist.
+- **API Integration:** Use generic fetch or axios to connect to Strapi REST endpoints.
+
+## Verification Plan
+
+### Automated/Manual Tests
+- **Database & Backend:** Run Strapi locally and verify the admin panel comes up. Create dummy Sources and Symbols to trigger the scraper cron job. Verify articles are created.
+- **Frontend:** Run `npm run dev` in the React frontend. Open it in the browser extension to manually verify the UI works for creating Sources and Watchlists, and the Homepage properly loads and displays articles with related stock symbols.

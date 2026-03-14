@@ -1,0 +1,42 @@
+# Investing News Walkthrough
+
+## What Was Accomplished
+The Investing News website has been successfully built and configured with the requested stack:
+
+1. **PostgreSQL Database**: Configured via [docker-compose.yml](file:///Users/admin/Programming/Github/investing-news/docker-compose.yml) to run locally and reliably store source, symbol, and article data.
+2. **Strapi 5 Backend**: 
+   - Initialized the core application.
+   - Programmatically generated TypeScript APIs and Schemas for [Source](file:///Users/admin/Programming/Github/investing-news/frontend/src/pages/Sources.jsx#22-39), [Symbol](file:///Users/admin/Programming/Github/investing-news/frontend/src/pages/WatchLists.jsx#43-56), [WatchList](file:///Users/admin/Programming/Github/investing-news/frontend/src/pages/WatchLists.jsx#5-154), and `Article`.
+   - Setup Strapi's built-in authentication for User registration and login.
+   - **News Crawler Service**: Built directly into Strapi's [bootstrap](file:///Users/admin/Programming/Github/investing-news/backend/src/index.ts#14-103) lifecycle using `#axios` and `#cheerio`. It automatically fetches configured Source websites, scrapes links based on CSS selectors, matches titles against the user's saved Symbols, and creates new Article entries without duplication. The scraper runs 5 seconds after startup, and then every 15 minutes.
+3. **React (Vite) Frontend**:
+   - Designed a modern, glassmorphism-inspired UI system in pure Vanilla CSS ([index.css](file:///Users/admin/Programming/Github/investing-news/frontend/src/index.css)).
+   - Built a custom JWT Authentication Flow ([AuthContext.jsx](file:///Users/admin/Programming/Github/investing-news/frontend/src/AuthContext.jsx), [Auth.jsx](file:///Users/admin/Programming/Github/investing-news/frontend/src/pages/Auth.jsx)) to handle user login and registration securely.
+   - Built the **Sources Page** to allow users to add custom URLs and CSS selectors for the crawler.
+   - Built the **Watchlists Page** to allow users to define Stock Tickers and group them into their personal Watchlists.
+   - Built the **Home Page Feed** to dynamically pull the latest articles associated with the user's symbols.
+
+## Validation Results
+- The Strapi TypeScript build succeeded (`npm run build`).
+- Docker Compose successfully spun up the Postgres 15 database instance.
+- Frontend React dependencies (`react-router-dom`, `lucide-react`) installed and compiled successfully.
+
+## How to Test
+1. **Start the database and backend**:
+   ```bash
+   cd investing-news
+   docker-compose up -d
+   cd backend
+   npm run develop
+   ```
+   *(Note: On initial Strapi startup, you may need to go to `http://localhost:1337/admin` to create the first admin user and grant the `Public` and `Authenticated` roles permission to access your new APIs in "Settings > Roles")*
+   
+2. **Start the frontend**:
+   ```bash
+   cd investing-news/frontend
+   npm run dev
+   ```
+3. Open `http://localhost:5173`. Create a new account.
+4. Go to **Sources** and add a site (e.g. `https://finance.yahoo.com` with selector `h3 a`).
+5. Go to **Watchlists** and add a global symbol (e.g. `AAPL`, `Apple`).
+6. Wait 15 minutes (or restart the backend server) to trigger the crawler and populate the **Feed**.

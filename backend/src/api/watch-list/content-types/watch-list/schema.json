@@ -1,0 +1,28 @@
+{
+  "kind": "collectionType",
+  "collectionName": "watch_lists",
+  "info": {
+    "singularName": "watch-list",
+    "pluralName": "watch-lists",
+    "displayName": "WatchList"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "symbols": {
+      "type": "relation",
+      "relation": "manyToMany",
+      "target": "api::symbol.symbol"
+    },
+    "user": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "plugin::users-permissions.user"
+    }
+  }
+}
